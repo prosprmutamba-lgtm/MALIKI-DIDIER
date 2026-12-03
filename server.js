@@ -5,7 +5,7 @@ const rateLimit = require('express-rate-limit'), bcrypt = require('bcryptjs'), c
 const QRCode = require('qrcode'), mysql = require('mysql2/promise'), path = require('path');
 
 const L = { fr: require('./locales/fr.json'), en: require('./locales/en.json') };
-const MAX_LINKS = 100, MAX_SEATS = 115, PROD = process.env.NODE_ENV === 'production';
+const MAX_LINKS = 100, MAX_SEATS = 200, PROD = process.env.NODE_ENV === 'production';
 const BASE = (process.env.BASE_URL || '').replace(/\/$/, '');
 const pool = mysql.createPool({ host: process.env.DB_HOST, port: +process.env.DB_PORT || 3306, user: process.env.DB_USER,
   password: process.env.DB_PASSWORD, database: process.env.DB_NAME, connectionLimit: 8 });

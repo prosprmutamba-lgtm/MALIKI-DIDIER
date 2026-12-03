@@ -1,6 +1,6 @@
 # Invitation et contrôle d'accès – Mariage Ansima Joyce & Maliki Didier (v2)
 
-**Version 2 :** nouveau design (site bleu nuit et or, administration bleue), sections optionnelles, photos remplaçables. **Aucune table n'est modifiée ni supprimée** : `npm run db:migrate` reste sans danger (`CREATE IF NOT EXISTS`) et vos données sont conservées. Pour modifier contenus et photos : voir `GUIDE_MODIFICATION.md`.
+**Version 2 :** nouveau design (site bleu nuit et or, administration bleue), sections optionnelles, photos remplaçables. Les tables et données existantes sont conservées : `npm run db:migrate` crée les tables manquantes et peut mettre à jour les contraintes sans supprimer les invitations ni les réponses. Pour modifier contenus et photos : voir `GUIDE_MODIFICATION.md`.
 
 Application Node.js (Express) + MySQL. Bilingue FR/EN (français par défaut). Aucun service payant, aucun SMS.
 
@@ -30,13 +30,13 @@ Application Node.js (Express) + MySQL. Bilingue FR/EN (français par défaut). A
 ## 4. Utilisation
 - **Détails du mariage** : date, cérémonie, réception, programme, histoire, cortège, FAQ, consignes en FR et EN (rien n'est pré-rempli ; une section vide est masquée). Si l'anglais est vide, le français s'affiche.
 - **Menu admin** : Tableau de bord, Invitations et liens, Confirmations RSVP, Scanner, Détails, Paramètres et langues.
-- **Invitations et liens** : « Créer les liens » génère jusqu'à 100 liens aléatoires (1 place chacun). Ajustez ensuite chaque foyer à 1 ou 2 places ; le total attribué ne peut pas dépasser 115. Copiez chaque lien et envoyez-le (WhatsApp, e-mail…).
+- **Invitations et liens** : « Créer les liens » génère jusqu'à 100 liens aléatoires (1 place chacun). Ajustez ensuite chaque foyer à 1 ou 2 places ; le total attribué ne peut pas dépasser 200. Copiez chaque lien et envoyez-le (WhatsApp, e-mail…).
 - Rappel : toute personne qui reçoit un lien inutilisé peut l'ouvrir ; envoyez chaque lien uniquement à son destinataire.
 - Un lien n'accepte **qu'une seule réponse** ; ensuite la page est en lecture seule et affiche le QR code (identifiant opaque, aucune donnée personnelle).
 - **Scanner les invitations** : caméra (HTTPS) ou recherche manuelle par nom/numéro ; « Confirmer l'entrée » invalide le QR code (réutilisation refusée).
 
 ## 5. Sécurité
-Requêtes préparées, validation serveur, échappement HTML (XSS), jeton CSRF, limitation de connexion (10 essais/15 min), mots de passe bcrypt, cookies `httpOnly`/`secure`/`sameSite`, en-têtes Helmet + CSP, secrets uniquement dans `.env`. Les plafonds (100 liens, 115 places) sont contrôlés dans des transactions verrouillées (`SELECT … FOR UPDATE`) **et** par des contraintes `CHECK` MySQL (MySQL 8 / MariaDB 10.2+ requis).
+Requêtes préparées, validation serveur, échappement HTML (XSS), jeton CSRF, limitation de connexion (10 essais/15 min), mots de passe bcrypt, cookies `httpOnly`/`secure`/`sameSite`, en-têtes Helmet + CSP, secrets uniquement dans `.env`. Les plafonds (100 liens, 200 places) sont contrôlés dans des transactions verrouillées (`SELECT … FOR UPDATE`) **et** par des contraintes `CHECK` MySQL (MySQL 8 / MariaDB 10.2+ requis).
 
 ## 6. Sauvegarde et restauration MySQL
 - Sauvegarde : `mysqldump -u UTILISATEUR -p NOM_BASE > sauvegarde.sql` (ou hPanel → phpMyAdmin → Exporter).

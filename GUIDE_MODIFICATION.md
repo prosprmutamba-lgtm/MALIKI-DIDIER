@@ -38,7 +38,7 @@ Formats : JPG (ou PNG/WebP si vous changez l'extension dans `config/site.js`). G
 **Vérifier en local** : `npm start`, ouvrez un lien d'invitation (`/i/…`) et rechargez (Ctrl+F5). **Après redéploiement** : rechargez le site en navigation privée.
 
 ## Invitations, places, QR codes — **[Admin]**
-Invitations et liens : créer les 100 liens, copier chaque lien, régler 1 ou 2 places (total ≤ 115). Les QR codes sont créés automatiquement après la réponse de l'invité ; le scan se fait dans « Scanner les QR codes » (HTTPS requis).
+Invitations et liens : créer les 100 liens, copier chaque lien, régler 1 ou 2 places (total ≤ 200). Les QR codes sont créés automatiquement après la réponse de l'invité ; le scan se fait dans « Scanner les QR codes » (HTTPS requis).
 
 ## Travailler dans Visual Studio Code
 1. Fichier → Ouvrir le dossier (la racine du projet). 2. Terminal → `npm install`. 3. Copiez `.env.example` en `.env` et remplissez-le. 4. `npm run db:migrate` puis `npm start` → http://localhost:3000.

@@ -44,7 +44,7 @@
  "a_created": "Links created",
  "a_usedn": "Links used",
  "a_avail": "Links available",
- "a_alloc": "Seats allocated (max 115)",
+ "a_alloc": "Seats allocated (max 200)",
  "a_conf": "People confirmed",
  "a_in": "People checked in",
  "a_create": "Create missing links (up to 100)",

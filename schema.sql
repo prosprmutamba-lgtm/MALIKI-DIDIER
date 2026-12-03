@@ -9,8 +9,8 @@ CREATE TABLE IF NOT EXISTS capacity (
   id TINYINT PRIMARY KEY,
   allocated INT NOT NULL DEFAULT 0,
   confirmed INT NOT NULL DEFAULT 0,
-  CONSTRAINT chk_alloc CHECK (allocated BETWEEN 0 AND 115),
-  CONSTRAINT chk_conf CHECK (confirmed BETWEEN 0 AND 115 AND confirmed <= allocated)
+  CONSTRAINT chk_alloc CHECK (allocated BETWEEN 0 AND 200),
+  CONSTRAINT chk_conf CHECK (confirmed BETWEEN 0 AND 200 AND confirmed <= allocated)
 ) ENGINE=InnoDB;
 INSERT IGNORE INTO capacity (id, allocated, confirmed) VALUES (1, 0, 0);
 CREATE TABLE IF NOT EXISTS invitations (
