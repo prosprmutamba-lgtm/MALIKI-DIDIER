@@ -183,7 +183,7 @@ app.get('/admin', needAdmin, w(async (req, res) => {
   const [[r]] = await pool.query(`SELECT COUNT(*) created, COALESCE(SUM(status<>'pending'),0) used, COALESCE(SUM(status='pending'),0) pend, COALESCE(SUM(status='declined'),0) decl,
     COALESCE(SUM(CASE WHEN status='confirmed' THEN guests END),0) conf, COALESCE(SUM(CASE WHEN checked_in_at IS NOT NULL THEN guests END),0) ent FROM invitations`);
   const [[cap]] = await pool.query('SELECT allocated FROM capacity WHERE id = 1');
-  const [rec] = await pool.query("SELECT * FROM invitations WHERE status<>'pending' ORDER BY confirmed_at DESC LIMIT 6");
+  const [rec] = await pool.query("SELECT * FROM invitations WHERE status<>'pending' ORDER BY confirmed_at DESC");
   const n = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +v]));
   const card = (v, lab, hl) => `<div class="stat ${hl ? 'hl' : ''}"><small>${esc(lab)}</small><b>${v}</b></div>`;
   const bar = (lab, v, m) => `<div class="bar"><span>${esc(lab)}</span><b>${v} / ${m}</b><progress value="${v}" max="${m || 1}"></progress></div>`;
