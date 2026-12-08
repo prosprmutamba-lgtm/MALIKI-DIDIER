@@ -184,13 +184,21 @@ app.get('/admin', needAdmin, w(async (req, res) => {
     COALESCE(SUM(CASE WHEN status='confirmed' THEN guests END),0) conf, COALESCE(SUM(CASE WHEN checked_in_at IS NOT NULL THEN guests END),0) ent FROM invitations`);
   const [[cap]] = await pool.query('SELECT allocated FROM capacity WHERE id = 1');
   const [rec] = await pool.query("SELECT * FROM invitations WHERE status<>'pending' ORDER BY confirmed_at DESC");
+  const [seatRows] = await pool.query(`SELECT seats, COUNT(*) total,
+    SUM(status='pending') pending, SUM(status='confirmed') confirmed, SUM(status='declined') declined
+    FROM invitations GROUP BY seats ORDER BY seats`);
+  const seatCounts = { 1: { total: 0, pending: 0, confirmed: 0, declined: 0 }, 2: { total: 0, pending: 0, confirmed: 0, declined: 0 } };
+  seatRows.forEach(row => { seatCounts[row.seats] = Object.fromEntries(['total', 'pending', 'confirmed', 'declined'].map(k => [k, +row[k]])); });
   const n = Object.fromEntries(Object.entries(r).map(([k, v]) => [k, +v]));
   const card = (v, lab, hl) => `<div class="stat ${hl ? 'hl' : ''}"><small>${esc(lab)}</small><b>${v}</b></div>`;
   const bar = (lab, v, m) => `<div class="bar"><span>${esc(lab)}</span><b>${v} / ${m}</b><progress value="${v}" max="${m || 1}"></progress></div>`;
+  const seatSummary = `<div class="scroll"><table><tr><th>${esc(t('a_seat_group'))}</th><th>${esc(t('a_created'))}</th><th>${esc(t('a_pending'))}</th><th>${esc(t('a_confirmed'))}</th><th>${esc(t('a_declined'))}</th></tr>${[1, 2].map(s => `<tr><td>${esc(t(s === 1 ? 'a_one_seat' : 'a_two_seats'))}</td><td>${seatCounts[s].total}</td><td>${seatCounts[s].pending}</td><td>${seatCounts[s].confirmed}</td><td>${seatCounts[s].declined}</td></tr>`).join('')}</table></div>`;
   res.send(adm(req, `<h1>${esc(t('a_dash'))}</h1><p class="warn">${esc(t('a_warn'))}</p>
 <div class="stats">${card(`${n.created}/${MAX_LINKS}`, t('a_created'), 1)}${card(`${n.conf}/${MAX_SEATS}`, t('a_conf'))}${card(n.pend, t('pending_resp'))}${card(n.ent, t('a_in'))}${card(n.used, t('a_usedn'))}${card(MAX_LINKS - n.created, t('a_avail'))}</div>
 <div class="panel"><h2>${esc(t('progress'))}</h2>${bar(t('a_created'), n.created, MAX_LINKS)}${bar(t('a_conf'), n.conf, MAX_SEATS)}${bar(t('a_alloc'), cap.allocated, MAX_SEATS)}${bar(t('a_in'), n.ent, n.conf)}</div>
-<div class="panel"><h2>${esc(t('recent'))}</h2>${n.created ? rsvpRows(t, rec) : `<p class="empty">${esc(t('empty_links'))}</p>`}</div>`));
+<div class="panel"><h2>${esc(t('a_seat_summary'))}</h2><p class="muted">${esc(t('a_sent_status_note'))}</p>${seatSummary}</div>
+<div class="panel"><h2>${esc(t('recent_one'))}</h2>${rsvpRows(t, rec.filter(i => +i.seats === 1))}</div>
+<div class="panel"><h2>${esc(t('recent_two'))}</h2>${rsvpRows(t, rec.filter(i => +i.seats === 2))}</div>`));
 }));
 app.get('/admin/invitations', needAdmin, w(async (req, res) => {
   const t = req.t, [rows] = await pool.query('SELECT * FROM invitations ORDER BY number');
